@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  LayoutDashboardIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -45,6 +51,38 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+
+function MissionControlToggle({ onBackdrop }: { onBackdrop: boolean }) {
+  const gt = useGT();
+  const navigate = useNavigate();
+  const navigateToMainApp = useNavigateToMainApp();
+  const { isMobile, setOpenMobile } = useSidebarMobile();
+  const active = useLocation({
+    select: (location) => /^\/mission-control\/?$/.test(location.pathname),
+  });
+  const label = gt`Mission Control`;
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Button
+          variant={onBackdrop ? "media-action" : "ghost-muted"}
+          size="icon-xs"
+          className="relative z-10 shrink-0"
+          aria-label={label}
+          aria-pressed={active}
+          onClick={() => {
+            if (isMobile) setOpenMobile(false);
+            void (active ? navigateToMainApp() : navigate({ to: "/mission-control" }));
+          }}
+        >
+          <LayoutDashboardIcon />
+        </Button>
+      }
+      label={label}
+      side="bottom"
+    />
+  );
+}
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -96,6 +134,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           </div>
         ) : null}
       </div>
+      <MissionControlToggle onBackdrop={backdropVariant !== null} />
     </div>
   );
 });
