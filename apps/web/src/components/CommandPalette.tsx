@@ -2124,6 +2124,7 @@ function OpenCommandPaletteDialog(props: {
     searchTerms: ["mission control", "kanban", "board", "grid", "overview", "agents", "status"],
     title: gt`Open Mission Control`,
     icon: <LayoutDashboardIcon className={ITEM_ICON_CLASS} />,
+    shortcutCommand: "missionControl.toggle",
     run: async () => {
       await navigate({ to: "/mission-control" });
     },

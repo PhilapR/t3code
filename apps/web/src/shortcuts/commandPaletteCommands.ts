@@ -7,10 +7,18 @@ import {
   useCommandPaletteStore,
 } from "../commandPaletteStore";
 import { overlayModeForCommand } from "../components/CommandPalette.logic";
+import { missionControlKeybindings } from "../components/missionControl/missionControl.logic";
+import {
+  isAppModalPage,
+  isMissionControlPage,
+  readMainAppHref,
+} from "../components/sidebar/mainAppLocation";
 import { APPEARANCE_OPTIONS, notifyThemeSaveFailure } from "../components/CommandPaletteThemeItems";
 import { toggleThemeEditorForTheme } from "../components/settings/themeEditorStore";
 import { toastManager } from "../components/ui/toast";
 import { getThemeSnapshot, setAppearanceMode } from "../hooks/useTheme";
+import { appAtomRegistry } from "../rpc/atomRegistry";
+import { primaryServerKeybindingsAtom } from "../state/server";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { type CommandHandler, type CommandScopeOptions, registerCommands } from "./dispatcher";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -141,8 +149,37 @@ export function installCommandPaletteCommands(
     },
   );
 
+  // Capture phase, ahead of the chat's model picker, which shares the default chord.
+  const disposeMissionControl = registerCommands(
+    {
+      "missionControl.toggle": (event) => {
+        consume(event);
+        if (event.repeat) return;
+        dispatchCommandPalette({ _tag: "SetOpen", open: false });
+        if (isMissionControlPage(router.state.location.pathname)) {
+          void router.navigate({ href: readMainAppHref() });
+        } else {
+          void router.navigate({ to: "/mission-control" });
+        }
+      },
+    },
+    {
+      capture: true,
+      keybindings: () =>
+        missionControlKeybindings(
+          options.keybindings?.() ?? appAtomRegistry.get(primaryServerKeybindingsAtom),
+        ),
+      when: (event) =>
+        isCommandPaletteShortcutEvent(event) && !isAppModalPage(router.state.location.pathname),
+      context: () => ({
+        composerFocus: document.activeElement?.getAttribute("data-testid") === "composer-editor",
+      }),
+    },
+  );
+
   return () => {
     disposeEscape();
+    disposeMissionControl();
     disposeCommands();
   };
 }

@@ -1,3 +1,4 @@
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts";
 import {
   resolveThreadListStatus,
   type ThreadListStatus,
@@ -41,4 +42,28 @@ export function togglePinnedThread(
   if (pins.includes(key)) return pins.filter((pin) => pin !== key);
   const held = listedKeys === null ? pins : pins.filter((pin) => listedKeys.has(pin));
   return held.length >= MAX_PINNED_THREADS ? held : [...held, key];
+}
+
+/**
+ * The bindings that decide whether a chord toggles Mission Control. An older server
+ * lists its model picker rule after this client's defaults, where it would win the
+ * shared chord, so that command is left out.
+ */
+export function missionControlKeybindings(
+  keybindings: ResolvedKeybindingsConfig,
+): ResolvedKeybindingsConfig {
+  return keybindings.filter((binding) => binding.command !== "modelPicker.toggle");
+}
+
+/** The most recently active thread named as the management session, if any. */
+export function findManagementThread<T extends { readonly title: string }>(
+  threads: ReadonlyArray<T>,
+  activityAt: (thread: T) => string | null,
+): T | null {
+  let found: T | null = null;
+  for (const thread of threads) {
+    if (!thread.title.toLowerCase().includes("si management")) continue;
+    if (found === null || (activityAt(thread) ?? "") > (activityAt(found) ?? "")) found = thread;
+  }
+  return found;
 }

@@ -16,6 +16,7 @@ To free a default shortcut, choose **Unassign** from its row menu (**Reset to de
 | Send and go to next thread  | `mod+Enter`     | In an idle thread. Add `Shift` if sending needs `mod+Enter`.                                                                             |
 | Send first queued message   | `Ctrl+Enter`    | Empty or unfocused composer on Windows/Linux; `mod+Shift+Enter` also works while typing. Steers if running, or starts a turn if stopped. |
 | Pick model                  | `mod+shift+m`   | `mod+shift+up/down` switches providers inside the picker.                                                                                |
+| Toggle Mission Control      | `mod+shift+m`   | Outside the message box and terminal; in the message box the chord picks a model.                                                        |
 | Pick host / environment     | `mod+shift+h`   | Bind **Composer: Cycle Host** to step without a menu.                                                                                    |
 | Pick effort                 | `mod+shift+e`   | Use `ctrl+shift+,` to decrease effort or `ctrl+shift+.` to increase it without opening the picker. Use Control on Mac too.               |
 | Pick permissions            | `mod+shift+a`   |                                                                                                                                          |

@@ -146,9 +146,18 @@ export function getAppModalReturnThreadTarget() {
   return appModalReturnLocations.at(-1)?.threadTarget ?? null;
 }
 
+export function isMissionControlPage(pathname: string) {
+  return /^\/mission-control\/?$/.test(pathname);
+}
+
+/** The last main-app view, for leaving a utility page outside React. */
+export function readMainAppHref() {
+  return mainAppHref ?? "/";
+}
+
 export function useNavigateToMainApp() {
   const navigate = useNavigate();
-  return () => navigate({ href: mainAppHref ?? "/" });
+  return () => navigate({ href: readMainAppHref() });
 }
 
 /** Leaves Settings or Usage for the page that opened it. */

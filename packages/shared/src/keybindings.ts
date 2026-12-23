@@ -139,6 +139,12 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   { key: "mod+alt+n", command: "chat.newWithoutProject", when: "!terminalFocus" },
   { key: "mod+f", command: "chat.find", when: "!terminalFocus && !previewFocus" },
   { key: "mod+shift+m", command: "modelPicker.toggle", when: "!terminalFocus" },
+  // Follows the model picker so it takes the chord everywhere but the composer.
+  {
+    key: "mod+shift+m",
+    command: "missionControl.toggle",
+    when: "!terminalFocus && !composerFocus && !modelPickerOpen",
+  },
   { key: "mod+shift+h", command: "composer.host", when: "!terminalFocus" },
   { key: "mod+shift+e", command: "composer.effort", when: "!terminalFocus" },
   {

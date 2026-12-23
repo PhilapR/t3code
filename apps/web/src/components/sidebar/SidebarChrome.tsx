@@ -43,7 +43,12 @@ import {
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { IssueGlyph } from "../issue/issuePresentation";
-import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
+import { missionControlKeybindings } from "../missionControl/missionControl.logic";
+import {
+  isMissionControlPage,
+  isSidebarUtilityPage,
+  useNavigateToMainApp,
+} from "./mainAppLocation";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
@@ -57,9 +62,12 @@ function MissionControlToggle({ onBackdrop }: { onBackdrop: boolean }) {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
   const { isMobile, setOpenMobile } = useSidebarMobile();
-  const active = useLocation({
-    select: (location) => /^\/mission-control\/?$/.test(location.pathname),
-  });
+  const active = useLocation({ select: (location) => isMissionControlPage(location.pathname) });
+  const keybindings = useAtomValue(primaryServerKeybindingsAtom);
+  const shortcutLabel = shortcutLabelForCommand(
+    missionControlKeybindings(keybindings),
+    "missionControl.toggle",
+  );
   const label = gt`Mission Control`;
   return (
     <SharedTooltipTrigger
@@ -78,7 +86,12 @@ function MissionControlToggle({ onBackdrop }: { onBackdrop: boolean }) {
           <LayoutDashboardIcon />
         </Button>
       }
-      label={label}
+      label={
+        <>
+          {label}
+          {shortcutLabel ? ` (${shortcutLabel})` : ""}
+        </>
+      }
       side="bottom"
     />
   );
@@ -161,6 +174,8 @@ export function SidebarBrandWidthProbe({
       <div className="ml-[var(--workspace-titlebar-content-left)] flex gap-1">
         <SidebarBrandMark onBackdrop={false} />
         {isElectron ? <div className="w-[calc(2*var(--workspace-titlebar-control-size))]" /> : null}
+        {/* The Mission Control toggle and its gap, so the minimum width never clips the brand. */}
+        <div className="ml-1 w-7 shrink-0 sm:w-6" />
       </div>
     </div>
   );

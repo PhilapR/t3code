@@ -14,6 +14,8 @@ import {
   PinIcon,
   PinOffIcon,
   SquareArrowOutUpRightIcon,
+  StarIcon,
+  WorkflowIcon,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -40,8 +42,10 @@ import { Button } from "../ui/button";
 import { SidebarInset } from "../ui/sidebar";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "../WorkspaceBreadcrumb";
+import { useWorkflowEnvironmentIds } from "../workflows/useWorkflowEnvironmentIds";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import {
+  findManagementThread,
   MAX_PINNED_THREADS,
   missionControlColumn,
   togglePinnedThread,
@@ -303,6 +307,9 @@ export function MissionControlPage() {
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
   // Re-renders when a snoozed thread is due to wake.
   const wakeClockMs = useSnoozeWakeClock(threads);
+  const navigate = useNavigate();
+  const openThread = useOpenThread();
+  const workflowsReachable = useWorkflowEnvironmentIds().length > 0;
 
   const groupByProject = new Map(
     projectGroups.flatMap((group) =>
@@ -341,6 +348,8 @@ export function MissionControlPage() {
     ? projectFilter
     : ALL_PROJECTS;
 
+  const managementThread = findManagementThread(listed, resolveThreadActivityTimestamp);
+
   const columns: Record<MissionControlColumn, ThreadItem[]> = {
     working: [],
     needsYou: [],
@@ -375,6 +384,29 @@ export function MissionControlPage() {
             <h1 className="truncate">{gt`Mission Control`}</h1>
           </WorkspaceBreadcrumbItem>
         </WorkspaceBreadcrumb>
+        {managementThread ? (
+          <Button
+            variant="outline"
+            size="compact"
+            aria-label={gt`Open the management session`}
+            title={managementThread.title}
+            onClick={() => openThread(managementThread)}
+          >
+            <StarIcon />
+            <span className="max-sm:sr-only">{gt`Management Session`}</span>
+          </Button>
+        ) : null}
+        {workflowsReachable ? (
+          <Button
+            variant="ghost-muted"
+            size="compact"
+            aria-label={gt`Workflows`}
+            onClick={() => void navigate({ to: "/workflows" })}
+          >
+            <WorkflowIcon />
+            <span className="max-sm:sr-only">{gt`Workflows`}</span>
+          </Button>
+        ) : null}
         <ToggleGroup
           aria-label={gt`Mission Control view`}
           value={[view]}

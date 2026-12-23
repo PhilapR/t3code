@@ -250,7 +250,9 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   };
 
   const shortcutLabel = props.keybindings
-    ? shortcutLabelForCommand(props.keybindings, "modelPicker.toggle")
+    ? shortcutLabelForCommand(props.keybindings, "modelPicker.toggle", {
+        context: { composerFocus: true },
+      })
     : null;
   const selectedEntries = props.selectedModels?.map((selection) => {
     const entry = props.instanceEntries.find(
